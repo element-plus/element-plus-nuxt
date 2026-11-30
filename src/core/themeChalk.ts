@@ -9,7 +9,9 @@ export function resolveThemeChalk (config: ModuleOptions) {
   const common: ScssChalk = {}
   const themes: Themes[] = []
 
-  if (!themeChalk) { return [] }
+  if (!themeChalk) {
+    return []
+  }
 
   Object.keys(themeChalk).forEach((key) => {
     if (key.startsWith('$')) {
@@ -35,24 +37,27 @@ export function resolveThemeChalk (config: ModuleOptions) {
     }
   })
 
-  function genNamespaceFile () : NuxtTemplate {
+  function genNamespaceFile (): NuxtTemplate {
     return {
       filename: `${libraryName}-scss-namespace.scss`,
       write: true,
-      getContents: async () => {
-        return `@forward '${await resolveComponentPath('theme-chalk/src/mixins/config.scss', false)}' with (
+      getContents: () => {
+        return `@forward '${resolveComponentPath('theme-chalk/src/mixins/config.scss', false)}' with (
   $namespace: '${namespace}'
 );`
       }
     }
   }
 
-  function genThemeChalkFile (type: Themes | 'common', config: ScssChalk): NuxtTemplate {
+  function genThemeChalkFile (
+    type: Themes | 'common',
+    config: ScssChalk
+  ): NuxtTemplate {
     return {
       filename: `${libraryName}-scss-${type}.scss`,
       write: true,
-      getContents: async () => {
-        return `@forward '${await resolveComponentPath(`theme-chalk/src/${type}/var.scss`, false)}' with (
+      getContents: () => {
+        return `@forward '${resolveComponentPath(`theme-chalk/src/${type}/var.scss`, false)}' with (
 ${genScssVariables(config)}
 );`
       }
@@ -60,25 +65,38 @@ ${genScssVariables(config)}
   }
 
   function genScssVariables (config: ScssChalk): string {
-    function genValue (value: string | string[] | ScssVariables<string, string | string[] | ScssVariables<string>>): string {
+    function genValue (
+      value:
+        | string
+        | string[]
+        | ScssVariables<string, string | string[] | ScssVariables<string>>
+    ): string {
       if (isArray(value)) {
         return `(${value.join(', ')})`
       } else if (isObject(value)) {
-        return `(${Object.entries(value).reduce((all, [k, v]) => {
-          if (!v) { return all }
-          all.push(`'${k}': ${genValue(v)}`)
-          return all
-        }, [] as string[]).join(', ')})`
+        return `(${Object.entries(value)
+          .reduce((all, [k, v]) => {
+            if (!v) {
+              return all
+            }
+            all.push(`'${k}': ${genValue(v)}`)
+            return all
+          }, [] as string[])
+          .join(', ')})`
       } else {
         return value
       }
     }
 
-    return Object.entries(config).reduce((all, [key, value]) => {
-      if (!value) { return all }
-      all.push(`  ${key}: ${genValue(value)}`)
-      return all
-    }, [] as string[]).join(',\n')
+    return Object.entries(config)
+      .reduce((all, [key, value]) => {
+        if (!value) {
+          return all
+        }
+        all.push(`  ${key}: ${genValue(value)}`)
+        return all
+      }, [] as string[])
+      .join(',\n')
   }
 
   return files

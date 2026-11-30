@@ -1,6 +1,5 @@
 import { useNuxt } from '@nuxt/kit'
-import { libraryName } from '../config'
-import { resolvePath } from '../utils'
+import { resolveLibraryPath } from '../utils'
 import type { ModuleOptions } from '../types'
 
 export function resolveThemes (config: ModuleOptions) {
@@ -12,9 +11,11 @@ export function resolveThemes (config: ModuleOptions) {
     return
   }
 
-  allThemes.forEach(async (item) => {
+  allThemes.forEach((item) => {
     const isScss = importStyle === 'scss'
-    const theme = await resolvePath(`${libraryName}/theme-chalk${isScss ? '/src' : ''}/${item}/css-vars.${isScss ? 'scss' : 'css'}`)
+    const theme = resolveLibraryPath(
+      `theme-chalk${isScss ? '/src' : ''}/${item}/css-vars.${isScss ? 'scss' : 'css'}`
+    )
 
     nuxt.options.css.push(theme)
   })

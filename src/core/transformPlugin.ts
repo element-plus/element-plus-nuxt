@@ -86,7 +86,7 @@ export const transformPlugin = createUnplugin((options: PluginOptions) => {
         return true
       }
     },
-    async transform (code, id) {
+    transform (code, id) {
       const styles = new Set<string>()
       const directives: Required<Exclude<PresetComponent, string>>[] = []
       const s = new MagicString(code)
@@ -130,11 +130,11 @@ export const transformPlugin = createUnplugin((options: PluginOptions) => {
         let imports: string = ''
 
         for (const directive of directives) {
-          imports += await genLibraryImport(directive, cache)
+          imports += genLibraryImport(directive, cache)
         }
 
         for (const style of styles) {
-          imports += await genSideEffectsImport(style)
+          imports += genSideEffectsImport(style)
         }
 
         s.prepend(imports)

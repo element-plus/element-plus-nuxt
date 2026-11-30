@@ -3,7 +3,7 @@ import { allMethods, iconLibraryName } from '../config'
 import {
   genIconPresets,
   resolveComponentPath,
-  resolvePath,
+  resolveIconLibraryPath,
   toArray
 } from '../utils'
 import type { ModuleOptions, PresetImport } from '../types'
@@ -13,15 +13,15 @@ function _resolveImports (
   imports: Set<PresetImport>,
   cache: boolean | undefined
 ) {
-  imports.forEach(async ([name, path]) => {
+  imports.forEach(([name, path]) => {
     addImportsSources({
-      from: await resolveComponentPath(path, cache),
+      from: resolveComponentPath(path, cache),
       imports: toArray(name)
     })
   })
 }
 
-export async function resolveImports (config: ModuleOptions) {
+export function resolveImports (config: ModuleOptions) {
   const { imports, icon, cache } = config
   const icons = icon !== false ? genIconPresets(icon) : []
   const allImports = new Set(imports)
@@ -30,7 +30,7 @@ export async function resolveImports (config: ModuleOptions) {
   _resolveImports(allImports, cache)
 
   addImportsSources({
-    from: await resolvePath(iconLibraryName),
+    from: resolveIconLibraryPath(),
     imports: [...allIcons]
   })
 }

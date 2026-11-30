@@ -9,9 +9,7 @@ export function resolveOptions (config: ModuleOptions) {
 
   nuxt.options.vite.optimizeDeps ||= {}
   nuxt.options.vite.optimizeDeps.include ||= []
-  nuxt.options.vite.optimizeDeps.include.push(
-    ...resolveOptimizeDeps(nuxt.options.rootDir)
-  )
+  nuxt.options.vite.optimizeDeps.include.push(...resolveOptimizeDeps())
 
   if (cache) {
     nuxt.options.vite.optimizeDeps.include.push(libraryName)

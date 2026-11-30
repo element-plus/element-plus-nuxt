@@ -1,53 +1,51 @@
 import { readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import type { Component } from 'vue'
-import { createResolver, resolveModule } from '@nuxt/kit'
+import { createResolver } from '@nuxt/kit'
 import type { NuxtConfigLayer } from '@nuxt/schema'
-import { allIcons, libraryName, optimizeDeps } from './config'
+import { allIcons, iconLibraryName, libraryName, optimizeDeps } from './config'
 import type { PresetComponent } from './types'
 
-export function resolvePath (path: string): Promise<string> {
+let libraryDir: string | undefined
+let iconLibraryDir: string | undefined
+
+export async function initLibraryDir () {
   const { resolvePath } = createResolver(import.meta.url)
-  return resolvePath(path)
+  libraryDir = await resolvePath(`${libraryName}/package.json`).then(dirname)
+  iconLibraryDir = await resolvePath(`${iconLibraryName}`)
 }
 
-export async function resolveComponentPath (
+export function resolveLibraryPath (path: string): string {
+  return `${libraryDir ?? libraryName}/${path}`
+}
+
+export function resolveIconLibraryPath (): string {
+  return iconLibraryDir ?? iconLibraryName
+}
+
+export function resolveComponentPath (
   path: string,
   cache: boolean | undefined
-): Promise<string> {
+): string {
   if (cache) {
     return `#build/${libraryName}-cache.mjs`
   }
 
-  return await resolvePath(`${libraryName}/${path}`)
+  return resolveLibraryPath(path)
 }
 
 /**
  * `dayjs` and `lodash-unified` are CommonJS dependencies of element-plus. They have to be pre-bundled.
  * Vite's nested `parent > dep` syntax resolves them relative to element-plus instead.
  */
-export function resolveOptimizeDeps (rootDir: string): string[] {
-  let elementPlusEntry: string
-
-  try {
-    elementPlusEntry = resolveModule(libraryName, {
-      url: pathToFileURL(join(rootDir, 'package.json'))
-    })
-  } catch {
-    return optimizeDeps
-  }
-
-  const elementPlusRequire = createRequire(elementPlusEntry)
+export function resolveOptimizeDeps (): string[] {
+  const libraryRequire = createRequire(libraryDir ?? libraryName)
   const withParent = (dep: string) => `${libraryName} > ${dep}`
-
-  const deps = optimizeDeps
-    .filter(dep => !dep.includes('*'))
-    .map(dep => withParent(dep))
+  const deps = optimizeDeps.filter(dep => !dep.includes('*')).map(withParent)
 
   for (const glob of optimizeDeps.filter(dep => dep.includes('*'))) {
-    deps.push(...expandGlob(elementPlusRequire, glob).map(withParent))
+    deps.push(...expandGlob(libraryRequire, glob).map(withParent))
   }
 
   return deps
@@ -129,16 +127,16 @@ export function toRegExp (arr: string[], flags?: string): RegExp {
   return new RegExp(`\\b(${arr.join('|')})\\b`, flags)
 }
 
-export async function genLibraryImport (
+export function genLibraryImport (
   [name, as, from]: Required<Exclude<PresetComponent, string>>,
   cache: boolean | undefined
-): Promise<string> {
-  const fromPath = await resolveComponentPath(from, cache)
+): string {
+  const fromPath = resolveComponentPath(from, cache)
   return `import { ${name} as ${as} } from '${fromPath}';\n`
 }
 
-export async function genSideEffectsImport (from: string): Promise<string> {
-  const fromPath = await resolvePath(from)
+export function genSideEffectsImport (from: string): string {
+  const fromPath = resolveLibraryPath(from)
   return `import '${fromPath}';\n`
 }
 
