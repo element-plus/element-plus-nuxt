@@ -1,4 +1,4 @@
-import { allMethods, libraryName } from '../config'
+import { allMethods } from '../config'
 import { hyphenate } from '../utils'
 import type { ModuleOptions } from '../types'
 
@@ -9,7 +9,7 @@ export function getStyleDir (config: ModuleOptions, name: string) {
   const dir = hyphenate(name.slice(2))
   const type = config.importStyle === 'scss' ? 'index' : 'css'
 
-  return `${libraryName}/es/components/${dir}/style/${type}.mjs`
+  return `es/components/${dir}/style/${type}.mjs`
 }
 
 export function resolveStyles (config: ModuleOptions, name: string) {

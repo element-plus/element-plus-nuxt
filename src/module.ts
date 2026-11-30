@@ -17,7 +17,7 @@ import {
   transformPlugin,
   localePlugin
 } from './core/index'
-import { getLayersDir } from './utils'
+import { getLayersDir, initLibraryDir } from './utils'
 import type { ModuleOptions } from './types'
 export type { ModuleOptions } from './types'
 
@@ -30,10 +30,11 @@ export default defineNuxtModule<ModuleOptions>({
     }
   },
   defaults,
-  onInstall () {
+  async onInstall () {
+    await initLibraryDir()
     resolveBaseImports({} as ModuleOptions)
   },
-  setup (options, nuxt) {
+  async setup (options, nuxt) {
     const layers = getLayersDir(nuxt.options._layers)
 
     // disable the `cache` option when building applications
@@ -50,6 +51,7 @@ export default defineNuxtModule<ModuleOptions>({
       }
     }
 
+    await initLibraryDir()
     resolveOptions(options)
     resolveThemes(options)
     resolveBaseImports(options)
